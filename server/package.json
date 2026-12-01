@@ -1,3 +1,4 @@
+
 {
   "name": "server",
   "version": "1.0.0",
@@ -5,7 +6,8 @@
   "main": "app.js",
   "scripts": {
     "start": "node --env-file=.env app.js",
-    "dev": "node --watch --env-file=.env app.js"
+    "dev": "node --watch --env-file=.env app.js",
+    "test": "node -e \"process.env.NODE_ENV='test'; process.env.JWT_SECRET='test_secret_123'; import('./tests/validations.test.js'); import('./tests/controllers-and-middlewares.test.js'); import('./tests/routes.test.js');\""
   },
   "keywords": [],
   "author": "",
