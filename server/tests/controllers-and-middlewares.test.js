@@ -1,7 +1,7 @@
 import { describe, it, afterEach, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { mock } from 'node:test';
-import { env } from '../Config/env.js';
+import { env } from '../config/env.js';
 import Brand from '../models/brand.js';
 import Product from '../models/product.js';
 import User from '../models/user.js';
@@ -231,6 +231,32 @@ describe('Controllers & Middlewares (with DB Mocks) - Unit Tests', () => {
         async () => await login(req, res),
         (err) => err.statusCode === 401 && err.message === 'אימייל או סיסמה שגויים'
       );
+    });
+  });
+
+
+  // ==================== Roles in JWT ====================
+  describe('Roles in JWT', () => {
+    it('login should return a token that carries the user role', async () => {
+      mock.method(User, 'findOne', async () => ({
+        _id: 'user123',
+        name: 'Test',
+        email: 'creator@test.com',
+        role: 'creator',
+        comparePassword: async () => true
+      }));
+
+      const res = createMockRes();
+      await login({ body: { email: 'creator@test.com', password: 'password123' } }, res);
+
+      const req = { headers: { authorization: 'Bearer ' + res.body.token } };
+      protect(req, createMockRes(), () => {});
+      assert.equal(req.user.role, 'creator');
+    });
+
+    it('a new user should get the "user" role by default', () => {
+      const user = new User({ name: 'Test', email: 'new@test.com', password: 'password123' });
+      assert.equal(user.role, 'user');
     });
   });
 
