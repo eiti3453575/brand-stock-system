@@ -19,6 +19,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, 'סיסמה היא שדה חובה'],
       minlength: [6, 'הסיסמה חייבת להכיל לפחות 6 תווים']
+    },
+    role: {
+      type: String,
+      enum: ['user', 'creator', 'admin'],
+      default: 'user'
     }
   },
   { timestamps: true }
