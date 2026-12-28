@@ -13,13 +13,14 @@ export const register = async (req, res) => {
   const newUser = new User({ name, email, password });
   const savedUser = await newUser.save();
 
-  const token = generateToken(savedUser._id);
+  const token = generateToken(savedUser._id, savedUser.role);
 
   res.status(201).json({
     user: {
       id: savedUser._id,
       name: savedUser.name,
-      email: savedUser.email
+      email: savedUser.email,
+      role: savedUser.role
     },
     token
   });
@@ -34,14 +35,15 @@ export const login = async (req, res) => {
   }
 
 
-  const token = generateToken(user._id);
+  const token = generateToken(user._id, user.role);
 
 
   res.json({
     user: {
       id: user._id,
       name: user.name,
-      email: user.email
+      email: user.email,
+      role: user.role
     },
     token
   });
